@@ -45,7 +45,7 @@ function buildTranscript(messages: MessageRow[], personaName: string): string {
     .join("\n");
 }
 
-function buildUserPrompt(goals: string, rubric: Criterion[], transcript: string): string {
+function buildUserPrompt(goals: string, rubric: Criterion[], transcript: string, reference: string): string {
   const rubricText = rubric
     .map(
       (c) =>
@@ -54,9 +54,13 @@ function buildUserPrompt(goals: string, rubric: Criterion[], transcript: string)
     )
     .join("\n");
 
+  const refBlock = reference.trim()
+    ? `\n[교사가 제공한 참고 자료] (개념 정확성을 판단하는 기준으로만 씁니다)\n<reference>\n${reference.trim().slice(0, 6000)}\n</reference>\n`
+    : "";
+
   return `[학습 목표]
 ${goals}
-
+${refBlock}
 [루브릭]
 ${rubricText}
 
@@ -146,6 +150,7 @@ export async function evaluate(args: {
   rubric: Criterion[];
   messages: MessageRow[];
   personaName: string;
+  reference?: string;
 }): Promise<EvalResult> {
   const model = geminiModel();
   const studentTurns = new Set(
@@ -155,6 +160,7 @@ export async function evaluate(args: {
     args.goals,
     args.rubric,
     buildTranscript(args.messages, args.personaName),
+    args.reference ?? "",
   );
 
   // 형식이 어긋나면 1회 재시도합니다. (Vercel 함수 제한 60초를 넘기지 않도록 시간을 확인합니다.)

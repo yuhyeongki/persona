@@ -49,10 +49,13 @@ export function TeacherLogin() {
   );
 }
 
-export function NewActivityForm({ defaultGoals }: { defaultGoals: string }) {
+export type PersonaOption = { key: string; name: string; goals: string };
+
+export function NewActivityForm({ personas }: { personas: PersonaOption[] }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
-  const [goals, setGoals] = useState(defaultGoals);
+  const [personaKey, setPersonaKey] = useState(personas[0].key);
+  const [goals, setGoals] = useState(personas[0].goals);
   const [maxTurns, setMaxTurns] = useState(20);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -68,7 +71,7 @@ export function NewActivityForm({ defaultGoals }: { defaultGoals: string }) {
       const res = await fetch("/api/teacher/activity", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, learningGoals: goals, maxTurns }),
+        body: JSON.stringify({ title, personaKey, learningGoals: goals, maxTurns }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "활동을 만들지 못했습니다.");
@@ -84,7 +87,23 @@ export function NewActivityForm({ defaultGoals }: { defaultGoals: string }) {
 
   return (
     <form className="card" onSubmit={onSubmit}>
-      <h3>새 활동 만들기 (케플러와 행성 운동 탐구)</h3>
+      <h3>새 활동 만들기</h3>
+      <label htmlFor="persona">대화할 인물</label>
+      <select
+        id="persona"
+        value={personaKey}
+        onChange={(e) => {
+          setPersonaKey(e.target.value);
+          const p = personas.find((x) => x.key === e.target.value);
+          if (p) setGoals(p.goals);
+        }}
+      >
+        {personas.map((p) => (
+          <option key={p.key} value={p.key}>
+            {p.name}
+          </option>
+        ))}
+      </select>
       <label htmlFor="title">활동 이름</label>
       <input
         id="title"

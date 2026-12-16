@@ -35,7 +35,7 @@ export default async function ChatPage({
     .select("*")
     .eq("session_id", sessionId)
     .order("id");
-  const persona = getPersona(activity.persona_key);
+  const persona = await getPersona(activity.persona_key);
 
   return (
     <>

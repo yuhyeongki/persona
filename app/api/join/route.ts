@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     .single();
   if (error || !sess) return jsonError("입장 중 오류가 발생했습니다. 다시 시도해 주세요.", 500);
 
-  const persona = getPersona(activity.persona_key);
+  const persona = await getPersona(activity.persona_key);
   await supabase.from("messages").insert({
     session_id: sess.id,
     turn_no: 0,

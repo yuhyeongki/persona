@@ -4,7 +4,8 @@ import { db } from "@/lib/supabase";
 import { jsonError } from "@/lib/http";
 import { isTeacher } from "@/lib/teacher-auth";
 import { DEFAULT_RUBRIC } from "@/lib/rubric";
-import { KEPLER } from "@/lib/personas/kepler";
+import { getPersona, BUILTIN } from "@/lib/personas";
+import { isUuid } from "@/lib/util";
 
 // 헷갈리는 글자(0/O, 1/I)를 뺀 접속 코드용 문자
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -20,7 +21,12 @@ export async function POST(req: Request) {
 
   const body = await req.json().catch(() => null);
   const title = String(body?.title ?? "").trim().slice(0, 60);
-  const goals = String(body?.learningGoals ?? "").trim() || KEPLER.defaultLearningGoals;
+  const personaKey = String(body?.personaKey ?? "kepler");
+  if (!BUILTIN[personaKey] && !isUuid(personaKey)) return jsonError("인물을 확인할 수 없습니다.", 400);
+  const persona = await getPersona(personaKey);
+  // 존재하지 않는 인물이면 getPersona가 케플러로 대신하므로 key가 달라집니다.
+  if (persona.key !== personaKey) return jsonError("선택한 인물을 찾을 수 없습니다.", 400);
+  const goals = String(body?.learningGoals ?? "").trim() || persona.defaultLearningGoals;
   const maxTurns = Math.min(50, Math.max(3, Math.floor(Number(body?.maxTurns) || 20)));
   if (!title) return jsonError("활동 이름을 입력해 주세요.", 400);
 
@@ -30,7 +36,7 @@ export async function POST(req: Request) {
       .from("activities")
       .insert({
         title,
-        persona_key: KEPLER.key,
+        persona_key: persona.key,
         learning_goals: goals.slice(0, 2000),
         rubric: DEFAULT_RUBRIC,
         max_turns: maxTurns,

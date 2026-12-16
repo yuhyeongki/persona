@@ -2,6 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/supabase";
 import { isTeacher } from "@/lib/teacher-auth";
 import { KEPLER } from "@/lib/personas/kepler";
+import type { PersonaRow } from "@/lib/personas/custom";
+import TeacherTabs from "./Tabs";
 import { formatKst } from "@/lib/util";
 import type { Activity } from "@/lib/types";
 import { NewActivityForm, TeacherLogin } from "./components";
@@ -28,6 +30,11 @@ export default async function TeacherHome() {
     .select("*")
     .order("created_at", { ascending: false });
   const { data: sess } = await supabase.from("sessions").select("activity_id");
+  const { data: pers } = await supabase.from("personas").select("*").order("created_at", { ascending: false });
+  const personaOptions = [
+    { key: KEPLER.key, name: KEPLER.name, goals: KEPLER.defaultLearningGoals },
+    ...((pers ?? []) as PersonaRow[]).map((p) => ({ key: p.id, name: p.name, goals: p.default_learning_goals })),
+  ];
 
   const counts = new Map<string, number>();
   for (const s of (sess ?? []) as { activity_id: string }[]) {
@@ -37,10 +44,11 @@ export default async function TeacherHome() {
 
   return (
     <main className="wrap wide">
+      <TeacherTabs active="activities" />
       <h1>교사 페이지</h1>
       <p className="muted">활동을 만들고 학생들의 대화 결과를 확인합니다.</p>
 
-      <NewActivityForm defaultGoals={KEPLER.defaultLearningGoals} />
+      <NewActivityForm personas={personaOptions} />
 
       <h2>내 활동</h2>
       {activities.length === 0 ? (

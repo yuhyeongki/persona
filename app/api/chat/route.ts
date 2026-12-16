@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     });
   }
 
-  const persona = getPersona(activity.persona_key);
+  const persona = await getPersona(activity.persona_key);
   let reply: string;
   let usedModel: string;
   try {

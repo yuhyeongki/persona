@@ -49,12 +49,13 @@ export async function POST(req: Request) {
       .eq("id", sessionId);
   }
 
-  const persona = getPersona(activity.persona_key);
+  const persona = await getPersona(activity.persona_key);
   const result = await evaluate({
     goals: activity.learning_goals,
     rubric: activity.rubric,
     messages,
     personaName: persona.name,
+    reference: persona.materials,
   });
 
   if (!result.ok) {

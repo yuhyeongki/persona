@@ -9,6 +9,9 @@ export type PersonaRow = {
   opening: string;
   default_learning_goals: string;
   materials: string;
+  avatar_idle: string;
+  avatar_speak: string;
+  avatar_think: string;
   created_at: string;
 };
 
@@ -53,6 +56,11 @@ export function toPersona(row: PersonaRow): Persona {
     defaultLearningGoals: row.default_learning_goals,
     systemPrompt: buildSystemPrompt(row),
     materials: row.materials,
+    avatars: {
+      idle: row.avatar_idle || undefined,
+      speak: row.avatar_speak || undefined,
+      think: row.avatar_think || undefined,
+    },
   };
 }
 

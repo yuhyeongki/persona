@@ -11,6 +11,9 @@ export type PersonaFormValues = {
   opening: string;
   learningGoals: string;
   materials: string;
+  avatarIdle: string;
+  avatarSpeak: string;
+  avatarThink: string;
 };
 
 const EMPTY: PersonaFormValues = {
@@ -21,7 +24,16 @@ const EMPTY: PersonaFormValues = {
   opening: "",
   learningGoals: "",
   materials: "",
+  avatarIdle: "",
+  avatarSpeak: "",
+  avatarThink: "",
 };
+
+const AVATAR_SLOTS: { key: "avatarIdle" | "avatarSpeak" | "avatarThink"; slot: string; label: string; hint: string }[] = [
+  { key: "avatarIdle", slot: "idle", label: "기본 (입 다문 모습)", hint: "필수" },
+  { key: "avatarSpeak", slot: "speak", label: "말하는 모습 (입 벌림)", hint: "선택" },
+  { key: "avatarThink", slot: "think", label: "생각하는 모습", hint: "선택" },
+];
 
 const MAX_MATERIALS = 15000;
 
@@ -53,6 +65,23 @@ export default function PersonaForm({ id, initial }: { id?: string; initial?: Pe
       setV((p) => ({ ...p, materials: (p.materials ? p.materials + "\n\n" : "") + added }));
       setNote("파일 내용을 자료 칸 끝에 붙였습니다. 저장 전에 확인해 주세요.");
     }
+  }
+
+  async function onAvatar(key: "avatarIdle" | "avatarSpeak" | "avatarThink", slot: string, e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setError("");
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("slot", slot);
+    const res = await fetch("/api/teacher/avatar", { method: "POST", body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setError(data.error ?? "이미지를 올리지 못했습니다.");
+      return;
+    }
+    setV((p) => ({ ...p, [key]: data.url }));
   }
 
   async function onSubmit(e: FormEvent) {
@@ -148,6 +177,39 @@ export default function PersonaForm({ id, initial }: { id?: string; initial?: Pe
       {note && <p className="muted small" style={{ marginTop: 8 }}>{note}</p>}
       <p className="muted small" style={{ marginTop: 8 }}>
         자료는 학생이 대화할 때마다 인물에게 함께 전달되고, 평가 때 개념 정확성을 판단하는 참고로도 쓰입니다. 자료가 길수록 응답이 느려지고 API 사용량이 늘어납니다.
+      </p>
+
+      <label>캐릭터 이미지 (같은 크기·구도의 PNG/WebP/JPG, 1.5MB 이하)</label>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
+        {AVATAR_SLOTS.map((a) => (
+          <div key={a.key} className="avatar-slot">
+            <div className="avatar-preview">
+              {v[a.key] ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={v[a.key]} alt={a.label} />
+              ) : (
+                <span className="muted small">없음</span>
+              )}
+            </div>
+            <div className="small">
+              {a.label} <span className="muted">({a.hint})</span>
+            </div>
+            <input id={`av-${a.slot}`} type="file" accept="image/png,image/webp,image/jpeg" onChange={(e) => onAvatar(a.key, a.slot, e)} style={{ display: "none" }} />
+            <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+              <label htmlFor={`av-${a.slot}`} className="button ghost" style={{ margin: 0, height: 32, padding: "0 14px", fontSize: 14 }}>
+                올리기
+              </label>
+              {v[a.key] && (
+                <button type="button" className="ghost" style={{ height: 32, padding: "0 14px", fontSize: 14 }} onClick={() => setV((p) => ({ ...p, [a.key]: "" }))}>
+                  지우기
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="muted small" style={{ marginTop: 8 }}>
+        이미지를 올리지 않으면 기본 일러스트가 나옵니다. 말하는 동안 기본 ↔ 말하는 모습이 번갈아 보이고, 학생 질문을 기다리는 동안은 생각하는 모습이 보입니다.
       </p>
 
       <label htmlFor="goals">기본 학습 목표 (이 인물로 활동을 만들 때 채워집니다)</label>

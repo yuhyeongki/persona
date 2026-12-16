@@ -8,7 +8,17 @@ export type PersonaInput = {
   opening: string;
   default_learning_goals: string;
   materials: string;
+  avatar_idle: string;
+  avatar_speak: string;
+  avatar_think: string;
 };
+
+/** 우리 저장소(avatars 버킷)에 올린 이미지 주소만 허용합니다. */
+function avatarUrl(v: unknown): string {
+  const u = String(v ?? "").trim();
+  const base = `${process.env.SUPABASE_URL ?? ""}/storage/v1/object/public/avatars/`;
+  return u && u.startsWith(base) && u.length < 400 ? u : "";
+}
 
 const s = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
 
@@ -23,6 +33,9 @@ export function parsePersonaInput(body: unknown): { ok: true; value: PersonaInpu
     opening: s(b.opening, 300),
     default_learning_goals: s(b.learningGoals, 1500),
     materials: s(b.materials, MAX_MATERIALS),
+    avatar_idle: avatarUrl(b.avatarIdle),
+    avatar_speak: avatarUrl(b.avatarSpeak),
+    avatar_think: avatarUrl(b.avatarThink),
   };
   if (!value.name) return { ok: false, error: "인물 이름을 입력해 주세요." };
   if (!value.intro) return { ok: false, error: "인물 소개(누구이고 어떤 상황인지)를 입력해 주세요." };

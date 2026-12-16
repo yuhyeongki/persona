@@ -3,8 +3,9 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-export function TeacherLogin() {
+export function TeacherLoginForm({ accountMode, redirectTo }: { accountMode: boolean; redirectTo?: string }) {
   const router = useRouter();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -18,11 +19,12 @@ export function TeacherLogin() {
       const res = await fetch("/api/teacher/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify(accountMode ? { email, password } : { password }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "로그인하지 못했습니다.");
-      router.refresh();
+      if (redirectTo) router.push(redirectTo);
+      else router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "로그인하지 못했습니다.");
       setLoading(false);
@@ -31,7 +33,20 @@ export function TeacherLogin() {
 
   return (
     <form className="card" onSubmit={onSubmit} style={{ marginTop: 24 }}>
-      <label htmlFor="pw">교사 비밀번호</label>
+      {accountMode && (
+        <>
+          <label htmlFor="email">교사 이메일</label>
+          <input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="username"
+            placeholder="name@school.kr"
+          />
+        </>
+      )}
+      <label htmlFor="pw">{accountMode ? "비밀번호" : "교사 비밀번호"}</label>
       <input
         id="pw"
         type="password"
@@ -41,11 +56,25 @@ export function TeacherLogin() {
       />
       {error && <div className="error">{error}</div>}
       <div style={{ marginTop: 16 }}>
-        <button type="submit" disabled={loading || !password}>
-          {loading ? "확인 중..." : "로그인"}
+        <button type="submit" disabled={loading || !password || (accountMode && !email.trim())}>
+          {loading ? "확인 중..." : "교사로 로그인"}
         </button>
       </div>
     </form>
+  );
+}
+
+export function LogoutButton() {
+  const router = useRouter();
+  async function logout() {
+    await fetch("/api/teacher/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  }
+  return (
+    <button type="button" className="ghost" onClick={logout} style={{ marginLeft: "auto" }}>
+      로그아웃
+    </button>
   );
 }
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoutButton } from "./components";
 
 export default function TeacherTabs({ active }: { active: "activities" | "personas" }) {
   return (
@@ -9,6 +10,7 @@ export default function TeacherTabs({ active }: { active: "activities" | "person
       <Link href="/teacher/personas" className={active === "personas" ? "on" : ""}>
         인물
       </Link>
+      <LogoutButton />
     </nav>
   );
 }

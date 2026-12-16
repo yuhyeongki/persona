@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { MAX_CHARS } from "@/lib/types";
+import Character, { type Avatars } from "@/components/Character";
 
 type Msg = { role: "student" | "persona"; content: string };
 
@@ -13,6 +14,7 @@ export default function ChatClient(props: {
   maxTurns: number;
   initialUsed: number;
   initialMessages: Msg[];
+  avatars?: Avatars;
 }) {
   const router = useRouter();
   const [messages, setMessages] = useState<Msg[]>(props.initialMessages);
@@ -22,6 +24,19 @@ export default function ChatClient(props: {
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  // 인물의 답이 한 글자씩 나타나는 동안 캐릭터가 말하는 모습이 됩니다.
+  const [reveal, setReveal] = useState<{ idx: number; len: number } | null>(null);
+
+  useEffect(() => {
+    if (!reveal) return;
+    const total = Array.from(messages[reveal.idx]?.content ?? "").length;
+    if (reveal.len >= total) {
+      setReveal(null);
+      return;
+    }
+    const t = setTimeout(() => setReveal((r) => (r ? { ...r, len: r.len + 1 } : r)), 28);
+    return () => clearTimeout(t);
+  }, [reveal, messages]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -42,7 +57,10 @@ export default function ChatClient(props: {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "오류가 발생했습니다. 다시 시도해 주세요.");
-      setMessages((m) => [...m, { role: "persona", content: data.reply }]);
+      setMessages((m) => {
+        setReveal({ idx: m.length, len: 0 });
+        return [...m, { role: "persona", content: data.reply }];
+      });
       setUsed(data.turn);
       if (data.done) router.push(`/result/${props.sessionId}`);
     } catch (e) {
@@ -68,9 +86,14 @@ export default function ChatClient(props: {
   }
 
   const remaining = props.maxTurns - used;
+  const charState = sending ? "thinking" : reveal ? "speaking" : "idle";
 
   return (
-    <>
+    <div className="chat-grid">
+      <aside className="char-col">
+        <Character state={charState} name={props.personaName} avatars={props.avatars} />
+      </aside>
+      <div className="chat-col">
       <div className="chat-head">
         <div className="row">
           <div>
@@ -86,12 +109,16 @@ export default function ChatClient(props: {
 
       <div className="chat-list">
         {messages.map((m, i) => (
-          <div key={i} className={`msg ${m.role}`}>
+          <div
+            key={i}
+            className={`msg ${m.role}`}
+            onClick={reveal?.idx === i ? () => setReveal(null) : undefined}
+            title={reveal?.idx === i ? "눌러서 한 번에 보기" : undefined}
+          >
             <div className="who">{m.role === "student" ? "나" : props.personaName}</div>
-            {m.content}
+            {reveal?.idx === i ? Array.from(m.content).slice(0, reveal.len).join("") : m.content}
           </div>
         ))}
-        {sending && <div className="typing">{props.personaName}가 생각하는 중...</div>}
         <div ref={bottomRef} />
       </div>
 
@@ -143,6 +170,7 @@ export default function ChatClient(props: {
           </div>
         </div>
       </div>
-    </>
+      </div>
+    </div>
   );
 }

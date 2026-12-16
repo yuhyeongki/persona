@@ -1,6 +1,6 @@
 import { isTeacher } from "@/lib/teacher-auth";
 import TeacherTabs from "../../Tabs";
-import { TeacherLogin } from "../../components";
+import { TeacherLogin } from "../../Login";
 import PersonaForm from "../PersonaForm";
 
 export const dynamic = "force-dynamic";

@@ -4,7 +4,7 @@ import { isTeacher } from "@/lib/teacher-auth";
 import { isUuid } from "@/lib/util";
 import type { PersonaRow } from "@/lib/personas/custom";
 import TeacherTabs from "../../Tabs";
-import { TeacherLogin } from "../../components";
+import { TeacherLogin } from "../../Login";
 import PersonaForm from "../PersonaForm";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +39,9 @@ export default async function EditPersonaPage({ params }: { params: Promise<{ id
           opening: p.opening,
           learningGoals: p.default_learning_goals,
           materials: p.materials,
+          avatarIdle: p.avatar_idle,
+          avatarSpeak: p.avatar_speak,
+          avatarThink: p.avatar_think,
         }}
       />
     </main>

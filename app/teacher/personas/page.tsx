@@ -5,7 +5,7 @@ import { KEPLER } from "@/lib/personas/kepler";
 import type { PersonaRow } from "@/lib/personas/custom";
 import { formatKst } from "@/lib/util";
 import TeacherTabs from "../Tabs";
-import { TeacherLogin } from "../components";
+import { TeacherLogin } from "../Login";
 
 export const dynamic = "force-dynamic";
 

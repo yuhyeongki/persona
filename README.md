@@ -115,3 +115,19 @@ git push -u origin main
 ## 다음 단계 (설계서의 2차 항목)
 
 교사용 페르소나 편집기, 루브릭 편집기, 여러 인물 지원, 반 전체 통계 확장, 부적절 발화 감지 알림.
+
+
+## 교사 계정 로그인 (Supabase Auth)
+
+1. Supabase > Authentication > Users > **Add user** 로 교사 계정(이메일+비밀번호)을 만들고, "Auto Confirm User"를 켭니다.
+2. Authentication > Sign In / Providers에서 **Allow new users to sign up**을 끕니다. (아무나 계정을 만들지 못하게)
+3. SQL Editor에서 `supabase/migrations/0004_teachers_avatars.sql`을 실행한 뒤, 허용할 교사를 등록합니다.
+   `insert into teachers (email, name) values ('me@school.kr', '이름');` (이메일은 소문자)
+4. Vercel 환경변수에 `SUPABASE_ANON_KEY`(anon public 키)를 추가하고 Redeploy 합니다.
+   - 이 키가 없으면 예전 방식(공용 비밀번호 `TEACHER_PASSWORD`)으로 동작합니다.
+5. 교사를 빼려면 `delete from teachers where email = '...';` — 이미 로그인한 세션도 바로 막힙니다.
+
+## 캐릭터 이미지
+
+인물 만들기 화면에서 기본/말하는/생각하는 이미지를 올릴 수 있습니다. 저장소(Storage) `avatars` 버킷은 0004 SQL이 만듭니다.
+이미지가 없으면 기본 일러스트가 나옵니다.

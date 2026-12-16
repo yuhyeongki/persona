@@ -6,7 +6,8 @@ import type { PersonaRow } from "@/lib/personas/custom";
 import TeacherTabs from "./Tabs";
 import { formatKst } from "@/lib/util";
 import type { Activity } from "@/lib/types";
-import { NewActivityForm, TeacherLogin } from "./components";
+import { NewActivityForm } from "./components";
+import { TeacherLogin } from "./Login";
 
 export const dynamic = "force-dynamic";
 

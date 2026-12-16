@@ -7,6 +7,8 @@ export type Persona = {
   systemPrompt: string;
   /** 교사가 넣은 참고 자료(평가 때 개념 정확성 판단에 함께 쓰입니다) */
   materials?: string;
+  /** 캐릭터 이미지 주소. 없으면 기본 일러스트가 나옵니다. */
+  avatars?: { idle?: string; speak?: string; think?: string };
 };
 
 export const KEPLER: Persona = {

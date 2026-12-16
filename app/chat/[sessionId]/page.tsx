@@ -41,12 +41,13 @@ export default async function ChatPage({
     <>
     <div className="mist" />
     <Orbit />
-    <main className="wrap night">
+    <main className="wrap night chat">
       <ChatClient
         sessionId={sessionId}
         title={activity.title}
         personaName={persona.name}
         maxTurns={activity.max_turns}
+        avatars={persona.avatars}
         initialUsed={session.call_count}
         initialMessages={((msgs ?? []) as MessageRow[]).map((m) => ({
           role: m.role,

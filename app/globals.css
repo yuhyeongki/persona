@@ -256,3 +256,50 @@ code { font-size: 0.9em; background: var(--paper); padding: 1px 6px; border-radi
 .tabs a { height: 40px; padding: 0 20px; border-radius: 40px; display: inline-flex; align-items: center; font-size: 16px; font-weight: 420; color: #272637; background: transparent; transition: background var(--ease); }
 .tabs a:hover { background: var(--blue-wash); text-decoration: none; }
 .tabs a.on { background: var(--blue-wash); }
+
+/* 학생/교사 선택 */
+.who-tabs { display: flex; justify-content: center; gap: 8px; margin: 0 auto 20px; }
+.who-tabs button { background: var(--dark-wash); color: var(--text); border-radius: 40px; }
+.who-tabs button:hover { background: rgba(156, 180, 232, 0.28); }
+.who-tabs button.on { background: var(--blue); color: #fff; }
+.join-wrap { max-width: 448px; width: 100%; margin: 0 auto; }
+.join-wrap .card { margin-top: 12px; }
+
+/* 대화 화면 + 캐릭터 */
+.wrap.chat { max-width: 1040px; }
+.chat-grid { display: grid; grid-template-columns: 1fr; gap: 0; }
+.char-col { position: sticky; top: 0; z-index: 4; margin: -40px -24px 0; padding: 8px 24px; background: rgba(23, 23, 33, 0.85); backdrop-filter: blur(20px); display: flex; justify-content: center; }
+.chat-col { min-width: 0; }
+.chat-grid .chat-head { position: static; margin: 0; padding: 12px 0; background: transparent; backdrop-filter: none; border-bottom: 1px solid rgba(175, 178, 206, 0.2); }
+.character { position: relative; width: 96px; text-align: center; }
+.character-body { width: 96px; height: 112px; animation: breathe 4s ease-in-out infinite; }
+.character-body img, .character-body svg { width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; }
+.character-glow { position: absolute; inset: 8% -10% 10%; border-radius: 50%; background: radial-gradient(closest-side, rgba(191, 233, 242, 0.22), transparent); opacity: 0.6; transition: opacity 0.5s; }
+.character.speaking .character-glow { opacity: 1; }
+.character.speaking .character-body { animation: talk 0.6s ease-in-out infinite; }
+.character-name { display: none; margin-top: 8px; font-size: 14px; color: var(--muted-dark); }
+.character .eyes { animation: blink 5s infinite; }
+.dots { position: absolute; top: 2px; right: -6px; display: flex; gap: 4px; padding: 6px 10px; border-radius: 20px; background: var(--panel); border: 1px solid var(--dark-edge); }
+.dots span { width: 5px; height: 5px; border-radius: 50%; background: var(--text); opacity: 0.4; animation: dot 1.2s infinite; }
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes talk { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2px) rotate(-0.8deg); } 75% { transform: translateY(-2px) rotate(0.8deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes dot { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .character-body, .character .eyes, .dots span { animation: none !important; } }
+
+@media (min-width: 900px) {
+  .chat-grid { grid-template-columns: 280px minmax(0, 1fr); gap: 32px; }
+  .char-col { position: sticky; top: 24px; align-self: start; margin: 0; padding: 0; background: transparent; backdrop-filter: none; display: block; }
+  .character { width: 100%; }
+  .character-body { width: 100%; height: 340px; }
+  .character-name { display: block; font-size: 16px; }
+  .dots { top: 8px; right: 24px; }
+  .chat-grid .chat-head { position: sticky; top: 0; z-index: 3; background: rgba(23, 23, 33, 0.8); backdrop-filter: blur(20px); margin-top: -40px; padding-top: 40px; }
+}
+
+/* 캐릭터 이미지 올리기 */
+.avatar-slot { background: var(--paper); border-radius: 12px; padding: 12px; }
+.avatar-preview { height: 140px; border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; overflow: hidden; }
+.avatar-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
